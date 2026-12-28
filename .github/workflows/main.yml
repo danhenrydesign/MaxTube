@@ -44,7 +44,7 @@ on:
         type: boolean
         required: true
         default: false
-        
+
       enable_gonerino:
         description: "Integrate Gonerino (MaxTube)"
         type: boolean
@@ -52,64 +52,64 @@ on:
         default: false
 
       enable_youspeed:
-       description: "Integrate YouSpeed (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate YouSpeed (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_ytlcm:
-       description: "Integrate YTLowContrastMode (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate YTLowContrastMode (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_VolumeBoostYT:
-       description: "Integrate VolumeBoostYT (not compatible with iOS 15; MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate VolumeBoostYT (not compatible with iOS 15; MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_YouGetCaption:
-       description: "Integrate YouGetCaption (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate YouGetCaption (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_ytpf:
-       description: "Integrate YTPlaybackFix (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate YTPlaybackFix (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_ytpfBETA:
-       description: "Integrate my YTPlaybackFix but latest beta version, at your own risk... (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate my YTPlaybackFix but latest beta version, at your own risk... (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_ycq:
-       description: "Integrate YouChooseQuality (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate YouChooseQuality (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_ys:
-       description: "Integrate YouShare (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate YouShare (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_youloop:
-       description: "Integrate YouLoop (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate YouLoop (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_youmute:
-       description: "Integrate YouMute (MaxTube)"
-       type: boolean
-       required: true
-       default: false
+        description: "Integrate YouMute (MaxTube)"
+        type: boolean
+        required: true
+        default: false
 
       enable_ytlocalqueue:
         description: "Integrate YTLocalQueue (MaxTube)"
@@ -178,21 +178,20 @@ jobs:
       enable_ytgifbar: ${{ inputs.enable_ytgifbar }}
       tweak_version: ${{ inputs.tweak_version }}
 
-
   package:
     name: Package IPA
-    runs-on: macos-15-intel
+    runs-on: macos-latest
     needs: build-tweaks
     permissions:
       contents: write
 
     steps:
       - name: Checkout main branch
-        uses: actions/checkout@v6.0.2       
+        uses: actions/checkout@v6.0.2
         with:
-          repository: Mark02-2012/MaxTube 
+          repository: Mark02-2012/MaxTube
           ref: main
-          
+
       - name: Download built debs
         uses: actions/download-artifact@v8
         with:
@@ -203,7 +202,6 @@ jobs:
         uses: levibostian/action-hide-sensitive-inputs@v1
         with:
           exclude_inputs: bundle_id,display_name,enable_demc,enable_ryd,enable_ytabc,enable_youpip,enable_yq,enable_ytuhd,enable_ytweaks,enable_gonerino,enable_youspeed,enable_ytlcm,enable_VolumeBoostYT,enable_YouGetCaption,enable_ycq,enable_ys,enable_pdstm,enable_youloop,enable_youmute,enable_ytlocalqueue,info_note,tweak_version
-          
 
       - name: Download and validate IPA
         run: |
@@ -214,7 +212,7 @@ jobs:
             exit 1
           fi
 
-      - name: Get YouTube Version 
+      - name: Get YouTube Version
         run: |
           unzip -q youtube.ipa -d ytextracted
           echo "YT_VERSION=$(grep -A 1 '<key>CFBundleVersion</key>' ytextracted/Payload/YouTube.app/Info.plist | grep '<string>' | awk -F'[><]' '{print $3}')" >> $GITHUB_ENV
@@ -250,7 +248,7 @@ jobs:
             [ -f "$f" ] && tweaks="$tweaks $f"
           done
           cyan -i youtube.ipa -o ${{ env.RELEASE_PREFIX }}_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa -uwef $tweaks -n "${{ inputs.display_name }}" -b ${{ inputs.bundle_id }}
-  
+
       - name: Prepare Releases Notes
         run: |
           sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \
@@ -259,7 +257,7 @@ jobs:
       - name: Prepare Releases Notes For iOS 15
         run: |
           if [ "${{ env.YT_VERSION }}" = "20.21.6" ]; then
-          
+
           sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \
           .github/RELEASE_TEMPLATE/Release_Notes_YT20.21.6.md > release_notes_prepared_ios_15.md
           fi
@@ -267,11 +265,11 @@ jobs:
       - name: Prepare Releases Notes For iOS 16
         run: |
           if [ "${{ env.YT_VERSION }}" = "21.33.6" ]; then
-          
+
           sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \
           .github/RELEASE_TEMPLATE/Release_Notes_YT21.33.6.md > release_notes_prepared_ios_16.md
           fi
-          
+
       - name: Choose Releases Notes
         run: |
           if [ "${{ env.YT_VERSION }}" = "20.21.6" ]; then
