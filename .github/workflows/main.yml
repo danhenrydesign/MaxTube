@@ -123,12 +123,6 @@ on:
         required: true
         default: false
 
-      ipa_url:
-        description: "URL to the decrypted IPA file"
-        default: ""
-        required: true
-        type: string
-
       tweak_version:
         description: "The version of YTPlus to use. Versions that you can use are from 5.1 to 6.0 (no 5.2)"
         default: "6.0"
@@ -202,14 +196,19 @@ jobs:
           name: built-debs
           path: ${{ github.workspace }}
 
-      - name: Hide sensitive inputs
-        uses: levibostian/action-hide-sensitive-inputs@v1
-        with:
-          exclude_inputs: bundle_id,display_name,enable_demc,enable_ryd,enable_ytabc,enable_youpip,enable_yq,enable_ytuhd,enable_ytweaks,enable_gonerino,enable_youspeed,enable_ytlcm,enable_VolumeBoostYT,enable_YouGetCaption,enable_ycq,enable_ys,enable_pdstm,enable_youloop,enable_youmute,enable_ytlocalqueue,info_note,tweak_version
-
       - name: Download and validate IPA
+        env:
+          IPA_URL: ${{ secrets.IPA_URL }}
         run: |
-          wget "${{ inputs.ipa_url }}" --no-verbose -O youtube.ipa
+          if [[ -z "$IPA_URL" ]]; then
+            echo "::error::The IPA_URL repository secret is not set. See docs/BUILDING.md."
+            exit 1
+          fi
+          # Not wget: it logs the redirected download URL, which GitHub does not mask
+          if ! curl -fsSL -o youtube.ipa "$IPA_URL"; then
+            echo "::error::Could not download the IPA. Check that IPA_URL is a working direct download link."
+            exit 1
+          fi
           file_type=$(file --mime-type -b youtube.ipa)
           if [[ "$file_type" != "application/x-ios-app" && "$file_type" != "application/zip" ]]; then
             echo "::error::Validation failed: The downloaded file is not a valid IPA. Detected type: $file_type."

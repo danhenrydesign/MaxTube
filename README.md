@@ -97,6 +97,9 @@
 - [🇵🇱 FAQ po polsku](FAQs/FAQ_PL.md)
 
 ## How to build YouTube Plus and MaxTube app using Github actions
+> [!IMPORTANT]
+> The workflows in this repository run on a self-hosted runner that must be **started manually before you trigger a workflow**. See [Building the app on the self-hosted runner](docs/BUILDING.md) for the full process, from updating the IPA link to stopping the runner.
+
 > [!NOTE]
 > If this your first time, complete following steps before starting:
 >
@@ -111,7 +114,7 @@
     <li>Navigate to the <strong>Actions tab</strong> in your forked repository and select <strong>Create YouTube Plus or MaxTube app</strong>.</li>
     <li>Click the <strong>Run workflow</strong> button located on the right side.</li>
     <li>Mark or unmark the tweaks you want to integrate. Learn more about them in the <a href="#tweak-integration-details">Tweak Integration Details</a> section.</li>
-    <li>Prepare a decrypted .ipa file <em>(if you don't know where to find it read <a href="#how-to-find-decrypted-youtube-ipas">this</a>)</em>, then upload it to a file provider (e.g., filebin.net, filemail.com, Dropbox or catbox.moe are recommended). Paste the URL of the decrypted IPA file in the provided field.</li>
+    <li>Prepare a decrypted .ipa file <em>(if you don't know where to find it read <a href="#how-to-find-decrypted-youtube-ipas">this</a>)</em>, then upload it to a file provider (e.g., filebin.net, filemail.com, Dropbox or catbox.moe are recommended). Save the URL of the decrypted IPA file as a repository secret named <code>IPA_URL</code> (<strong>Settings</strong> > <strong>Secrets and variables</strong> > <strong>Actions</strong>) before running the workflow.</li>
     <li><strong>NOTE:</strong> Make sure to provide a direct download link to the file, not a link to a webpage. Otherwise, the process will fail <strong>(IF YOU USED DROPBOX, YOU HAVE TO CHANGE THE FINAL PART OF THE LINK FROM dl=0 TO dl=1).</strong></li>
     <li>Enter the YTPlus/Lite version (starting from 5.1 to 6.0.3 cracked, no 5.2; <strong>the latest is selected by default</strong>). You can also change the BundleID and Display Name if desired.</li>
     <li>Make sure all inputs are correct, then click <strong>Run workflow</strong> to start the process.</li>
