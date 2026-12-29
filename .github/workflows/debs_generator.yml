@@ -136,9 +136,13 @@ concurrency:
 jobs:
   build-tweaks:
     name: Build Tweaks
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
 
     steps: 
+      # Self-hosted workspaces persist between runs
+      - name: Clean workspace
+        run: find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
       - name: Check for conflicting inputs
         run: |
           if [[ "${{ inputs.enable_ytpf }}" == "true" && "${{ inputs.enable_ytpfBETA }}" == "true" ]]; then

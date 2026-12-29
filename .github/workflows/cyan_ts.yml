@@ -87,12 +87,16 @@ jobs:
 
   package:
     name: Generate Cyan/TrollFools
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
     needs: build-tweaks
     permissions:
       contents: write
 
     steps:
+      # Self-hosted workspaces persist between runs
+      - name: Clean workspace
+        run: find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
       - name: Download built debs
         uses: actions/download-artifact@v8
         with:
